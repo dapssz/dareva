@@ -44,6 +44,7 @@ mod ui;
 mod update;
 mod wallpaper;
 mod widgets;
+mod worship;
 mod window;
 mod winver;
 

@@ -845,3 +845,19 @@ Pin lyrics over maximised windows	Anclar la letra sobre ventanas maximizadas
 Keep closed-island lyrics visible instead of shrinking to a thin line	La isla cerrada sigue mostrando la letra en vez de reducirse a una línea fina
 Stay visible on notifications	Mantener visible con notificaciones
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	Con Ocultar automáticamente activado: mantiene el dock visible mientras una aplicación tenga notificaciones sin leer o parpadee
+Asr	Asr
+Dhuhr	Dhuhr
+Estimated prayer times	Horarios de oración estimados
+Fajr	Fajr
+Isha	Isha
+Maghrib	Maghrib
+Next prayer	Próxima oración
+Prayer city	Ciudad de oración
+Prayer method	Método de cálculo
+Prayer notifications	Avisos de oración
+Prayer reminder	Recordatorio de oración
+Prayer time: {}	Hora de oración: {}
+Prayer times unavailable	Horarios no disponibles
+Show prayer countdown	Mostrar cuenta regresiva
+Worship	Oración
+{} in {} min	{} en {} min

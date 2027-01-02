@@ -845,3 +845,19 @@ Pin lyrics over maximised windows	在最大化的窗口上方固定歌词
 Keep closed-island lyrics visible instead of shrinking to a thin line	灵动岛收起后仍显示歌词，不再缩成一条细线
 Stay visible on notifications	有通知时保持显示
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	开启自动隐藏时：只要应用有未读通知或正在闪烁，就保持程序坞可见
+Asr	晡礼
+Dhuhr	晌礼
+Estimated prayer times	估算礼拜时间
+Fajr	晨礼
+Isha	宵礼
+Maghrib	昏礼
+Next prayer	下次礼拜
+Prayer city	礼拜城市
+Prayer method	计算方法
+Prayer notifications	礼拜通知
+Prayer reminder	礼拜提醒
+Prayer time: {}	礼拜时间：{}
+Prayer times unavailable	礼拜时间不可用
+Show prayer countdown	显示礼拜倒计时
+Worship	礼拜
+{} in {} min	{} 还有 {} 分钟

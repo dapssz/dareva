@@ -145,6 +145,34 @@ settings stay in a `data` folder beside it, and updates replace it where it is.
 
 ## The island
 
+### DAREVA Worship (development preview)
+
+Worship adds a native prayer dashboard, five estimated daily prayer times,
+a live countdown and a jade progress ring. The closed clock shows the next
+prayer when no other activity (such as a running timer or music) takes priority.
+Open the island with the countdown visible to go to Worship; the usual
+island opening and animation settings still apply.
+
+In **Settings → Tabs**, turn Worship on or off, choose a city and calculation
+method, show/hide its countdown, or enable prayer notifications and an advance
+reminder (0–30 minutes). The location and bell in the dashboard cycle cities
+and toggle notifications respectively. Jakarta is the initial preset; no
+location is detected and notifications start off until you choose to enable them.
+
+The nine city presets cover WIB, WITA and WIT. Times use approximate city-centre
+coordinates and an offline solar calculation, with Indonesia (20°/18°), MWL
+(18°/17°), or ISNA (15°/15°) twilight-angle presets and standard Asr. They are
+**estimates, not the official Kemenag timetable**; compare against your local
+authoritative schedule, e.g. [Bimas Islam](https://simbi.kemenag.go.id/jadwal-sholat).
+There is no network call or location permission; daily times are calculated
+locally from the date, including tomorrow's Fajr after Isha. Reminders are
+in-app popups while PixelPerch is running and respect Windows quiet mode.
+
+The tab uses the existing compositor's spring expansion, fade, tab transitions
+and hover feedback. The ring eases into view over 650 ms when opened, and
+then updates once a second; it skips the sweep if Windows animations are off.
+Full azan audio, Hijri calendar, GPS and other Worship modules are not yet included.
+
 Point at the pill to open it. Right-click PixelPerch's icon near the clock for
 Settings. Every tab can be switched on or off there. PixelPerch speaks 13
 languages: English, Deutsch, Español, Français, हिन्दी, 日本語, 한국어, Português

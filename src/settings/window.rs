@@ -22,14 +22,14 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::WinRT::Composition::ICompositorDesktopInterop;
 use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY};
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CS_HREDRAW, CS_VREDRAW, KillTimer, SetTimer, WM_TIMER, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE, CW_USEDEFAULT, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GetClientRect,
     GetSystemMetrics, GetWindowLongPtrW, HICON, IDC_ARROW, PostMessageW, IMAGE_ICON, IsIconic, LR_DEFAULTCOLOR, LoadCursorW, LoadIconW, LoadImageW, MINMAXINFO,
     SM_CXSMICON, SM_CYSMICON, RegisterClassExW, SW_RESTORE, SW_SHOWNORMAL,
     SWP_NOACTIVATE, SWP_NOZORDER, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, SetWindowTextW, ShowWindow, WM_ACTIVATE, WM_CAPTURECHANGED,
-    WM_APP, WM_CLOSE, WM_DPICHANGED, WM_GETMINMAXINFO, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY,
+    WM_APP, WM_CHAR, WM_KEYDOWN, WM_CLOSE, WM_DPICHANGED, WM_GETMINMAXINFO, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY,
     WM_SIZE, WNDCLASSEXW, WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW,
 };
 use windows::core::{BOOL, HSTRING, Interface, PCWSTR, Result, w};
@@ -52,6 +52,7 @@ use crate::render::device::RenderDevice;
 use crate::update::Status;
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::touch;
+use crate::worship::picker::{Picker, PickerAction, Outcome};
 
 const CLASS: PCWSTR = w!("PixelPerchSettings");
 const START_W: f32 = 940.0;
@@ -149,6 +150,8 @@ enum Hit {
     Cal(CalHit),
     Apps(AppsHit),
     Tray(TrayHit),
+    WorshipOpen,
+    WorshipPicker(PickerAction),
 }
 
 /// Looks again while a calendar link is being checked.
@@ -178,6 +181,7 @@ struct Win {
     scale: f32,
     /// The title bar and Mica are light.
     light: bool,
+    half_char: Option<u16>,
 }
 
 /// What the window shows, and everything needed to draw it.
@@ -208,6 +212,7 @@ struct View {
     notes_h: Cell<f32>,
     /// The icons by the clock, as last looked at.
     tray: Vec<TrayApp>,
+    city_picker: Option<Picker>,
 }
 
 /// Opens the Settings window, or brings it forward if it is already open.
@@ -433,12 +438,13 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None, notes: None, releases: Vec::new(), notes_h: Cell::new(0.0), tray: Vec::new() },
+            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None, notes: None, releases: Vec::new(), notes_h: Cell::new(0.0), tray: Vec::new(), city_picker: None },
             hits: Vec::new(),
             finger: None,
             tracking: false,
             scale,
             light: false,
+            half_char: None,
         })
     }
 
@@ -458,6 +464,17 @@ impl Win {
                 self.view.cfg = read_config();
                 self.redraw();
                 return None;
+            }
+            WM_CHAR if self.view.city_picker.as_ref().is_some_and(|picker| picker.field.has_keyboard()) => {
+                if let Some(c) = crate::app::joined(&mut self.half_char, wparam.0 as u16) {
+                    let city = self.view.cfg.worship.city;
+                    let result = self.view.city_picker.as_mut().unwrap().on_char(c, self.hwnd, city);
+                    self.city_outcome(result);
+                    self.redraw();
+                }
+            }
+            WM_KEYDOWN if self.view.city_picker.as_ref().is_some_and(|picker| picker.field.has_keyboard()) => {
+                if self.view.city_picker.as_mut().unwrap().on_key(VIRTUAL_KEY(wparam.0 as u16)) { self.redraw(); }
             }
             WM_LBUTTONDOWN => {
                 let at = self.dip(lparam);
@@ -681,8 +698,11 @@ impl Win {
 
     fn on_down(&mut self, (x, y): (f32, f32)) {
         let Some(hit) = self.hit_at((x, y)) else {
+            if self.view.city_picker.is_some() { self.close_city_picker(); self.redraw(); }
             return;
         };
+        // Choosing other controls or pages leaves the city search.
+        if !matches!(hit, Hit::WorshipOpen | Hit::WorshipPicker(_)) { self.close_city_picker(); }
         match hit {
             Hit::Nav(i) => {
                 self.view.close_notes();
@@ -708,6 +728,17 @@ impl Win {
                 }
             }
             Hit::Choice(t, k, v) => self.write(t, k, &toml_string(v)),
+            Hit::WorshipOpen => {
+                let mut picker = Picker::new(self.view.cfg.worship.city);
+                picker.field.focus(self.hwnd);
+                self.view.city_picker = Some(picker);
+                // Keep the new search area in view, including on a small window.
+                self.view.scroll += (y + 270.0 - self.view.size.1).max(0.0);
+            }
+            Hit::WorshipPicker(action) => {
+                let result = self.view.city_picker.as_mut().map_or(Outcome::Nothing, |picker| picker.on_action(action, self.hwnd));
+                self.city_outcome(result);
+            }
             Hit::Panel(name, on) => {
                 let list = toggle_panel(&self.view.cfg.panels, name, on);
                 if list.is_empty() {
@@ -774,6 +805,21 @@ impl Win {
             }
         }
         self.redraw();
+    }
+
+    fn close_city_picker(&mut self) {
+        if let Some(mut picker) = self.view.city_picker.take() { picker.field.let_go(); }
+    }
+
+    fn city_outcome(&mut self, outcome: Outcome) {
+        match outcome {
+            Outcome::Choose(city) => {
+                self.write("worship", "city", &toml_string(city.key()));
+                if self.view.unsaved.is_none() { self.close_city_picker(); }
+            }
+            Outcome::Close => self.close_city_picker(),
+            Outcome::Changed | Outcome::Nothing => {}
+        }
     }
 
     fn on_apps(&mut self, h: AppsHit) {
@@ -967,6 +1013,7 @@ impl View {
     fn row_height(&self, r: &Row) -> f32 {
         match r.control {
             Control::TrayIcons => tray::height(&self.tray, self.content_w()),
+            Control::WorshipCity if self.city_picker.is_some() => 300.0,
             _ => row_height(r, self.content_w(), &self.cfg),
         }
     }
@@ -1067,6 +1114,7 @@ impl View {
             }
             Control::Choice { options, .. } => widgets::segments_width(p, &labels(options)),
             Control::Slider { .. } => SLIDER_W + VALUE_W,
+            Control::WorshipCity if self.city_picker.is_none() => (self.content_w() * 0.49).min(310.0),
             _ => 0.0,
         }
     }
@@ -1112,6 +1160,22 @@ impl View {
                 hits.extend(segs.into_iter().zip(options.iter()).map(|(s, (v, _))| (s, Hit::Choice(table, key, v))));
             }
             Control::Slider { .. } => self.draw_slider(p, right, cy, i, row, hits),
+            Control::WorshipCity => {
+                if let Some(picker) = &self.city_picker {
+                    let body = RectF { x: r.x + INSET, y: r.y + 54.0, w: r.w - 2.0 * INSET, h: r.h - 64.0 };
+                    let mut actions = Vec::new();
+                    picker.draw(p, body, self.cfg.worship.city, &mut actions);
+                    hits.extend(actions.into_iter().map(|(r, a)| (r, Hit::WorshipPicker(a))));
+                } else {
+                    let w = self.control_w(p, row);
+                    let button = RectF { x: right - w, y: cy - 17.0, w, h: 34.0 };
+                    p.round_rect(button, 8.0, faint(if self.ptr.look(button) == Look::Idle { 0x1C } else { 0x30 }));
+                    let city = self.cfg.worship.city;
+                    p.text(&format!("{} · {}", city.name(), city.zone()), RectF { x: button.x + 9.0, w: (button.w - 38.0).max(0.0), ..button }, &TextStyle { size: 13.0, weight: 500, color: ink(), ellipsis: true, ..TextStyle::default() });
+                    p.icon('\u{E721}', RectF { x: right - 30.0, w: 30.0, ..button }, 14.0, p.theme.subtext);
+                    hits.push((button, Hit::WorshipOpen));
+                }
+            }
             Control::Themes => self.draw_themes(p, r, hits),
             Control::Muted => {
                 let hint = tr("None. Use the bell-off button on a notification to mute its app.");
@@ -1577,7 +1641,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr, size: (W, H), flip: None, notes: None, releases: Vec::new(), notes_h: Cell::new(0.0), tray: Vec::new() };
+        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr, size: (W, H), flip: None, notes: None, releases: Vec::new(), notes_h: Cell::new(0.0), tray: Vec::new(), city_picker: None };
         v.clamp_scroll();
         v
     }
@@ -1606,6 +1670,20 @@ mod tests {
                 assert!(r.x >= 0.0 && r.x + r.w <= W && r.y + r.h > 0.0, "{}: {h:?} at {r:?}", page.title);
             }
         }
+    }
+
+    #[test]
+    fn worship_picker_hits_stay_in_its_card() {
+        let mut v = view("Tabs", Pointer::default());
+        v.city_picker = Some(Picker::new(v.cfg.worship.city));
+        let rows = &v.pages[v.page].rows;
+        let i = rows.iter().position(|r| matches!(r.control, Control::WorshipCity)).unwrap();
+        let h = v.row_height(&rows[i]);
+        let mut hits = Vec::new();
+        crate::ui::painter::shot::take("settings-worship-city", 720, h as u32, |p| v.draw_row(p, RectF { x: 0.0, y: 0.0, w: v.content_w(), h }, i, &rows[i], &mut hits));
+        assert!(hits.iter().any(|(_, h)| matches!(h, Hit::WorshipPicker(PickerAction::Focus))));
+        assert!(hits.iter().any(|(_, h)| matches!(h, Hit::WorshipPicker(PickerAction::Choose(_)))));
+        for (r, _) in &hits { assert!(r.x >= 0.0 && r.x + r.w <= v.content_w() && r.y >= 0.0 && r.y + r.h <= h); }
     }
 
     #[test]

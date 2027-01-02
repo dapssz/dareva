@@ -112,6 +112,9 @@ const TIMER_REVEAL: usize = 19;
 /// config.toml couldn't be read: another look soon, as Windows says nothing
 /// when it can be.
 const TIMER_CONFIG: usize = 20;
+/// Worship alarms check the wall clock only while opted in.
+const TIMER_WORSHIP: usize = 21;
+const WORSHIP_POLL_MS: u32 = 5_000;
 const CONFIG_AGAIN_MS: u32 = 2000;
 /// The pointer moving over a scrolling tab wakes its bar this often at most (ms).
 const BAR_WAKE_MS: u64 = 500;
@@ -525,6 +528,25 @@ fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, date: C
     }
 }
 
+/// A prayer has its own compact pill; preserve room for unread notification
+/// indicators and scale the text rather than dropping the countdown.
+fn draw_worship_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, countdown: &str, dot: Option<crate::panels::StripIndicator>) {
+    let accent = if theme.text.0 > 128 { crate::config::Rgba(0x85, 0xCB, 0xBE, 0xFF) } else { crate::config::Rgba(0x16, 0x73, 0x63, 0xFF) };
+    let mark = dot.as_ref().map_or(0.0, |d| indicator_width(p, d, 11.0) + 3.0);
+    let icon_w = 17.0;
+    let mut st = TextStyle { size: 12.0, weight: 600, mono: true, color: accent, align: Align::Center, ..TextStyle::default() };
+    let room = (area.w - icon_w - mark - 14.0).max(1.0);
+    let measured = p.text_width(countdown, &st).max(1.0);
+    st.size *= (room / measured).min(1.0);
+    let w = p.text_width(countdown, &st).min(room) + 1.0;
+    let x = area.x + (area.w - icon_w - w - mark) / 2.0;
+    p.icon('\u{E708}', RectF { x, w: icon_w, ..area }, 12.0, accent);
+    p.text(countdown, RectF { x: x + icon_w, w, ..area }, &st);
+    if let Some(d) = dot {
+        draw_indicator(p, &d, RectF { x: x + icon_w + w + 3.0, w: mark - 3.0, ..area }, 9.0, theme.accent);
+    }
+}
+
 /// How the closed clock fits in `w`: the text's scale, and whether the day
 /// still shows. `tw` and `dw` are the time's and day's widths at full size.
 fn idle_fit(w: f32, tw: f32, dw: f32, mark: f32) -> (f32, bool) {
@@ -553,6 +575,7 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
         PanelId::Music => Box::new(MusicPanel::new(tx.clone())),
         PanelId::Ai => Box::new(crate::ai::panel::AiPanel::default()),
         PanelId::Calendar => Box::new(crate::calendar::panel::CalendarPanel::new(tx)),
+        PanelId::Worship => Box::new(crate::worship::panel::WorshipPanel::default()),
         PanelId::Todo => Box::new(crate::todo::panel::TodoPanel::new()),
         PanelId::Notes => Box::new(crate::notes::panel::NotesPanel::new()),
         PanelId::Shelf => Box::new(crate::shelf::panel::ShelfPanel::new()),
@@ -572,6 +595,7 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
 fn tab_on_open(popup: Option<&PopupKind>, ids: &[PanelId], active: usize) -> usize {
     match popup {
         Some(PopupKind::Notification { .. }) => ids.iter().position(|i| *i == PanelId::Notifications).unwrap_or(active),
+        Some(PopupKind::Prayer { .. }) => ids.iter().position(|i| *i == PanelId::Worship).unwrap_or(active),
         _ => active,
     }
 }
@@ -579,7 +603,7 @@ fn tab_on_open(popup: Option<&PopupKind>, ids: &[PanelId], active: usize) -> usi
 /// Whether `popup` may show: a notification not while Windows wants quiet.
 /// `quiet` asks Windows, so only when it matters.
 fn popup_allowed(popup: &PopupKind, quiet: impl FnOnce() -> bool) -> bool {
-    !matches!(popup, PopupKind::Notification { .. }) || !quiet()
+    !matches!(popup, PopupKind::Notification { .. } | PopupKind::Prayer { .. }) || !quiet()
 }
 
 /// The app (its id and name) a click on `popup` opens: a notification's,
@@ -746,6 +770,7 @@ impl App {
             mutex,
         };
         app.resize_content()?;
+        app.sync_worship();
         taskbar::sync(&app.cfg.current, &app.dev, &app.tx);
         crate::switcher::sync(&app.cfg.current, &app.dev);
         app.update_foreground_watch();
@@ -1359,7 +1384,13 @@ impl App {
                 }
                 SizeClass::Idle => {
                     let dot = panels.iter().find_map(|p| p.strip_indicator());
-                    draw_idle(p, full, &theme, date, dot, panels.iter().find_map(|p| p.countdown()), clock_scale);
+                    let other = panels.iter().filter(|p| p.id() != PanelId::Worship).find_map(|p| p.countdown());
+                    let worship = panels.iter().find(|p| p.id() == PanelId::Worship).and_then(|p| p.countdown());
+                    if let Some(countdown) = worship.filter(|_| other.is_none()) {
+                        draw_worship_idle(p, full, &theme, &countdown, dot);
+                    } else {
+                        draw_idle(p, full, &theme, date, dot, other, clock_scale);
+                    }
                 }
                 SizeClass::Level | SizeClass::Popup if popup_kind.is_some() => {
                     if let Some(k) = &popup_kind {
@@ -1378,7 +1409,7 @@ impl App {
                             LiveMiddle::TitleAndClock => draw_live_title_and_clock(p, full, l, &theme),
                             LiveMiddle::Clock => {
                                 let dot = panels.iter().find_map(|p| p.strip_indicator());
-                                draw_idle(p, live_title_area(full), &theme, date, dot, panels.iter().find_map(|p| p.countdown()), 1.0);
+                                draw_idle(p, live_title_area(full), &theme, date, dot, panels.iter().filter(|p| p.id() != PanelId::Worship).find_map(|p| p.countdown()), 1.0);
                             }
                             LiveMiddle::Empty => {}
                         }
@@ -1572,6 +1603,22 @@ impl App {
         }
     }
 
+    /// Sync the inactive panel too, before the first collapsed countdown, and
+    /// run its lightweight alarm timer only while alerts are enabled.
+    fn sync_worship(&mut self) {
+        let mut enabled = false;
+        let hwnd = self.tx.hwnd();
+        if let Some(panel) = self.panels.iter_mut().find(|p| p.id() == PanelId::Worship) {
+            let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
+            panel.on_event(&AppEvent::ConfigChanged, &mut ctx);
+            enabled = self.cfg.current.worship.notifications;
+        }
+        unsafe {
+            if enabled { SetTimer(Some(hwnd), TIMER_WORSHIP, WORSHIP_POLL_MS, None); }
+            else { let _ = KillTimer(Some(hwnd), TIMER_WORSHIP); }
+        }
+    }
+
     /// Equaliser bars on the closed pill while something plays.
     fn update_bars(&mut self) {
         let live = self.panels.iter().find_map(|p| p.live());
@@ -1619,7 +1666,9 @@ impl App {
     fn open_from_closed(&mut self) {
         self.pick_first_tab();
         let ids: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
-        let active = self.active;
+        let wants_worship = self.size == SizeClass::Idle && self.cfg.current.worship.countdown
+            && !self.panels.iter().any(|p| p.id() != PanelId::Worship && p.countdown().is_some());
+        let active = if wants_worship { ids.iter().position(|i| *i == PanelId::Worship).unwrap_or(self.active) } else { self.active };
         self.active = tab_on_open(self.current_popup(Self::now_ms()), &ids, active);
         self.expand();
     }
@@ -1951,6 +2000,7 @@ impl App {
             | AppEvent::Weather { .. }
             | AppEvent::Places { .. }
             | AppEvent::TimerEnded(_)
+            | AppEvent::WorshipTick
             | AppEvent::ReminderDue
             | AppEvent::CalendarsChanged
             | AppEvent::EventSoon { .. }
@@ -2095,6 +2145,7 @@ impl App {
             let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
             p.on_event(&AppEvent::ConfigChanged, &mut ctx);
         }
+        self.sync_worship();
         self.presence = self.compute_presence();
         if self.size != SizeClass::Expanded && !self.size.is_popup() {
             self.size = self.rest_size();
@@ -2641,6 +2692,10 @@ impl App {
             WM_TIMER if wparam.0 == TIMER_IDLE => {
                 // The next minute (redrawing sets the timer again).
                 self.redraw();
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_WORSHIP => {
+                self.route_to_panels(&AppEvent::WorshipTick);
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_REST => {
