@@ -845,3 +845,19 @@ Pin lyrics over maximised windows	最大化したウィンドウの上に歌詞�
 Keep closed-island lyrics visible instead of shrinking to a thin line	閉じたアイランドを細い線に縮めず、歌詞を表示し続けます
 Stay visible on notifications	通知がある間は表示を維持
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	自動非表示がオンのとき、未読通知または点滅中のアプリがある間はドックを表示したままにします
+Asr	アスル
+Dhuhr	ズフル
+Estimated prayer times	礼拝時刻の目安
+Fajr	ファジュル
+Isha	イシャー
+Maghrib	マグリブ
+Next prayer	次の礼拝
+Prayer city	礼拝の都市
+Prayer method	計算方法
+Prayer notifications	礼拝通知
+Prayer reminder	礼拝リマインダー
+Prayer time: {}	礼拝時刻：{}
+Prayer times unavailable	礼拝時刻を取得できません
+Show prayer countdown	礼拝カウントダウンを表示
+Worship	礼拝
+{} in {} min	{} まで {} 分

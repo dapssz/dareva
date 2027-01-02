@@ -845,3 +845,19 @@ Pin lyrics over maximised windows	Şarkı sözlerini ekranı kaplayan pencereler
 Keep closed-island lyrics visible instead of shrinking to a thin line	Kapalı ada ince bir çizgiye dönüşmek yerine şarkı sözlerini göstermeye devam eder
 Stay visible on notifications	Bildirimlerde görünür kal
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	Otomatik gizleme açıkken: bir uygulamanın okunmamış bildirimi varken veya yanıp sönerken görev çubuğunu görünür tutar
+Asr	İkindi
+Dhuhr	Öğle
+Estimated prayer times	Tahmini namaz vakitleri
+Fajr	Sabah
+Isha	Yatsı
+Maghrib	Akşam
+Next prayer	Sonraki namaz
+Prayer city	Namaz şehri
+Prayer method	Hesaplama yöntemi
+Prayer notifications	Namaz bildirimleri
+Prayer reminder	Namaz hatırlatıcısı
+Prayer time: {}	Namaz vakti: {}
+Prayer times unavailable	Namaz vakitleri kullanılamıyor
+Show prayer countdown	Namaz geri sayımını göster
+Worship	İbadet
+{} in {} min	{} vaktine {} dk

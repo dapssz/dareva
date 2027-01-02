@@ -41,6 +41,7 @@ Apps on each screen
 Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
+Asr
 Assistants
 Auto
 Auto-hide
@@ -147,6 +148,7 @@ Delete it?
 Delete settings and history too
 Desktop PCs only
 Device Manager
+Dhuhr
 Disconnect
 Disconnected
 Disk Management
@@ -170,11 +172,13 @@ End task
 Energy saver
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Environment variables
+Estimated prayer times
 Events from the calendars you use
 Every screen
 Everything that changed in each version
 Export
 Extend
+Fajr
 Fetched from LRCLIB using only the song title and artist
 File shelf
 Files
@@ -255,6 +259,7 @@ Installing. Windows asks for your permission for notifications…
 Installing…
 Into Word it needs Office or LibreOffice
 Into another format
+Isha
 Island
 Island in the music's colour
 It couldn't be put in that folder: {}
@@ -309,6 +314,7 @@ Looking… Windows may ask for your location first
 Lower shows more of what is behind the island and the dock
 Lyrics and colours while something plays
 Lyrics on closed island
+Maghrib
 Magnifier
 Main screen
 Make it…
@@ -361,6 +367,7 @@ New note
 New notifications drop down from the island
 New notifications from your apps show up here
 New wallpaper every day
+Next prayer
 Next to the original, which is unchanged
 Next: {}
 Night light
@@ -492,6 +499,12 @@ Popup time
 Popups
 Power and battery
 Power plans
+Prayer city
+Prayer method
+Prayer notifications
+Prayer reminder
+Prayer time: {}
+Prayer times unavailable
 Press Enter to save
 Preview files with Space
 Printers and scanners
@@ -564,6 +577,7 @@ Show in folder
 Show it
 Show notch
 Show notifications
+Show prayer countdown
 Show the current line on the closed island while playing
 Show tray icon
 Showers
@@ -792,6 +806,7 @@ With the Windows key too
 Without it, right-click the island for Settings and Quit
 Without it, the strip lights up only under the pointer
 Working on it…
+Worship
 Write something down…
 W{}
 Year
@@ -819,6 +834,7 @@ under 1 min
 {} free
 {} h
 {} h {} min
+{} in {} min
 {} is out of range
 {} is ready
 {} is taken by another app. Pick other keys in Settings.

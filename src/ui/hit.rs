@@ -20,6 +20,7 @@ pub enum Action {
     Todo(crate::todo::panel::TodoAction),
     Note(crate::notes::panel::NoteAction),
     Widget(crate::widgets::panel::WidgetAction),
+    Worship(crate::worship::panel::WorshipAction),
     Wall(crate::wallpaper::panel::WallAction),
     Search(crate::search::panel::SearchAction),
     /// In the dock's own Start.
@@ -85,6 +86,7 @@ pub fn is_typing_box(a: &Action) -> bool {
     use crate::taskmgr::panel::TaskAction;
     use crate::todo::panel::TodoAction;
     use crate::widgets::panel::WidgetAction;
+    use crate::worship::{panel::WorshipAction, picker::PickerAction};
     matches!(
         a,
         Action::Todo(TodoAction::Write)
@@ -93,6 +95,7 @@ pub fn is_typing_box(a: &Action) -> bool {
             | Action::Task(TaskAction::Find)
             | Action::Widget(WidgetAction::EditPlace)
             | Action::Search(SearchAction::Focus)
+            | Action::Worship(WorshipAction::CityPicker(PickerAction::Focus))
     )
 }
 

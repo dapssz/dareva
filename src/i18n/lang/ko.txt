@@ -845,3 +845,19 @@ Pin lyrics over maximised windows	최대화된 창 위에 가사 고정
 Keep closed-island lyrics visible instead of shrinking to a thin line	닫힌 아일랜드를 얇은 선으로 줄이지 않고 가사를 계속 표시합니다
 Stay visible on notifications	알림 시 계속 표시
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	자동 숨기기가 켜져 있을 때 읽지 않은 알림이 있거나 깜박이는 앱이 있으면 독을 계속 표시합니다
+Asr	아스르
+Dhuhr	두흐르
+Estimated prayer times	예상 기도 시간
+Fajr	파즈르
+Isha	이샤
+Maghrib	마그리브
+Next prayer	다음 기도
+Prayer city	기도 도시
+Prayer method	계산 방식
+Prayer notifications	기도 알림
+Prayer reminder	기도 미리 알림
+Prayer time: {}	기도 시간: {}
+Prayer times unavailable	기도 시간을 사용할 수 없음
+Show prayer countdown	기도 카운트다운 표시
+Worship	기도
+{} in {} min	{}까지 {}분

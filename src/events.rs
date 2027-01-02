@@ -84,6 +84,8 @@ pub enum AppEvent {
     Places { asked: String, names: Vec<String> },
     /// The wait for this run of the timer is over.
     TimerEnded(u64),
+    /// Check for a recently reached prayer or reminder time.
+    WorshipTick,
     /// A reminder's time has come.
     ReminderDue,
     /// The followed calendars were fetched again.

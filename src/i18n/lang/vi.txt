@@ -845,3 +845,19 @@ Pin lyrics over maximised windows	Ghim lời bài hát trên cửa sổ phóng t
 Keep closed-island lyrics visible instead of shrinking to a thin line	Đảo khi đóng vẫn hiển thị lời bài hát thay vì thu lại thành một đường mảnh
 Stay visible on notifications	Giữ hiển thị khi có thông báo
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	Khi bật Tự động ẩn: giữ thanh dock hiển thị trong khi một ứng dụng có thông báo chưa đọc hoặc nhấp nháy
+Asr	Asr
+Dhuhr	Dhuhr
+Estimated prayer times	Giờ cầu nguyện ước tính
+Fajr	Fajr
+Isha	Isha
+Maghrib	Maghrib
+Next prayer	Lần cầu nguyện tiếp theo
+Prayer city	Thành phố cầu nguyện
+Prayer method	Phương pháp tính
+Prayer notifications	Thông báo cầu nguyện
+Prayer reminder	Nhắc giờ cầu nguyện
+Prayer time: {}	Giờ cầu nguyện: {}
+Prayer times unavailable	Không có giờ cầu nguyện
+Show prayer countdown	Hiện đếm ngược cầu nguyện
+Worship	Cầu nguyện
+{} in {} min	{} sau {} phút

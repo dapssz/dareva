@@ -56,6 +56,8 @@ pub enum Control {
     Language,
     /// The icons by the clock: on the dock, or under "^" (#399).
     TrayIcons,
+    /// Search the local Worship catalogue.
+    WorshipCity,
 }
 
 pub struct Row {
@@ -95,6 +97,7 @@ impl Control {
                 | Control::AiAdd
                 | Control::Player
                 | Control::TrayIcons
+                | Control::WorshipCity
         )
     }
 }
@@ -560,6 +563,15 @@ pub fn pages() -> Vec<Page> {
                 .iter()
                 .filter_map(|name| PanelId::from_config_name(name).map(|id| row(id.title(), panel_words(id), Control::Panel(name))))
                 .chain([
+                    row(k!("Prayer city"), k!("Estimated prayer times"), Control::WorshipCity).apart(),
+                    row(k!("Prayer method"), "", Control::Choice {
+                        table: "worship", key: "method",
+                        options: &[("indonesia", "Indonesia (20° / 18°)"), ("mwl", "MWL (18° / 17°)"), ("isna", "ISNA (15° / 15°)")],
+                        get: |c| c.worship.method.key(),
+                    }),
+                    row(k!("Show prayer countdown"), "", toggle("worship", "countdown", |c| c.worship.countdown)),
+                    row(k!("Prayer notifications"), "", toggle("worship", "notifications", |c| c.worship.notifications)),
+                    row(k!("Prayer reminder"), "", slider("worship", "reminder_minutes", 0.0, 30.0, 5.0, "min", |c| c.worship.reminder_minutes.min(30) as f32)),
                     row(
                         k!("Search key"),
                         k!("Opens the Search tab from any app"),

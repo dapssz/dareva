@@ -67,6 +67,19 @@ To add a tab: a variant in `PanelId` (names, title, glyph), a line in
 `LATER_PANELS` and raise `PANELS_VERSION`, and it is added to their list once.
 Settings lists every tab by itself.
 
+**DAREVA Worship** (`src/worship/`): offline solar estimates from searchable
+administrative centre coordinates and selectable twilight angles, not an official
+prayer timetable. `locations.rs` is a bundled 515-entry catalogue with stable
+legacy keys and region codes; `City` deserializes these keys. `picker.rs` shares
+the native Field, ranked local results and paging between Settings and the island.
+See `LOCATIONS-LICENSE.md` for provenance. The native
+panel uses the existing island animator, with a short eased ring reveal and
+one-second countdown. City, method, countdown and opt-in notification settings
+live in `[worship]` (Settings, Tabs). `TIMER_WORSHIP` checks five-second alarm
+edges only while the tab and alerts are enabled, including when the island is
+closed; a recent edge is deduplicated in memory. Worship yields the collapsed
+strip to existing music and timer activities. No network or GPS permission.
+
 What a tab keeps goes through `kept.rs`: a JSON file written whole or not at
 all, and put aside as `.bad` when it can't be read. Text is typed into a
 `Field` (one line) or a `TextBox` (several, with selection and undo).

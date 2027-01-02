@@ -846,3 +846,19 @@ Pin lyrics over maximised windows	הצמדת מילות השיר מעל חלונ
 Keep closed-island lyrics visible instead of shrinking to a thin line	כשהאי סגור, הוא ממשיך להציג את מילות השיר במקום להצטמצם לקו דק
 Stay visible on notifications	השאר גלוי בעת התראות
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	כאשר הסתרה אוטומטית פעילה: משאיר את הסרגל גלוי כל עוד לאפליקציה יש התראה שלא נקראה או שהיא מהבהבת
+Asr	עסר
+Dhuhr	דוהר
+Estimated prayer times	זמני תפילה משוערים
+Fajr	פג׳ר
+Isha	עשא
+Maghrib	מגרב
+Next prayer	התפילה הבאה
+Prayer city	עיר לתפילה
+Prayer method	שיטת חישוב
+Prayer notifications	התראות תפילה
+Prayer reminder	תזכורת תפילה
+Prayer time: {}	זמן תפילה: {}
+Prayer times unavailable	זמני תפילה אינם זמינים
+Show prayer countdown	הצגת ספירה לאחור לתפילה
+Worship	תפילה
+{} in {} min	{} בעוד {} דקות
